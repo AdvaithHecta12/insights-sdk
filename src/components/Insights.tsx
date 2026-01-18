@@ -2,25 +2,30 @@ import * as React from "react";
 import  { useEffect, useState } from 'react'; 
 
 
-type InsightType = "trend" | "contributor";
-type TimeGrain = "daily" | "weekly" | "monthly";
+export type InsightType = "trend" | "contributor";
+export type TimeGrain = "daily" | "weekly" | "monthly";
 
-interface InsightProps {
+
+export type DataResolver = (
+  metric: string,
+  grain: TimeGrain,
+  fromTime: Date,
+  toTime: Date
+) => Promise<any[]>;
+
+export type DimensionValuesResolver = (
+  metric: string,
+  dimension: string
+) => Promise<string[]>;
+
+export interface InsightProps {
   type: InsightType;
   metric: string;
   dimension?: string;
   timeGrain: TimeGrain;
   timeRange: number; 
-  dataResolver: (
-    metric: string,
-    grain: TimeGrain,
-    fromTime: Date,
-    toTime: Date
-  ) => Promise<any[]>;
-  dimensionValuesResolver?: (
-    metric: string,
-    dimension: string
-  ) => Promise<string[]>;
+  dataResolver: DataResolver,
+  dimensionValuesResolver?: DimensionValuesResolver
 }
 
 // Resolver output
@@ -132,7 +137,13 @@ const Insight = ({type,
 return (
     <div style={{ padding: '20px' }}>
       <h3>{metric} - {type} ({timeGrain})</h3>
-      <pre style={{ background: '#f4f4f4', padding: '10px' }}>
+      <pre style={{ 
+         backgroundColor: '#f5f5f5',
+        padding: '10px',
+        color: '#333',          
+        borderRadius: '4px',    
+        overflow: 'auto'         
+      }}>
         {JSON.stringify(data, null, 2)}
       </pre>
       {dimensionValues.length > 0 && (
